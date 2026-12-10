@@ -117,8 +117,9 @@ func TestProxyFunc(t *testing.T) {
 		{"write.example.test:8080", "http://write.example.test:8080/api/v1/write", false},
 		{"10.0.0.0/8", "http://10.1.2.3/api/v1/write", false},
 		{"10.0.0.0/8", "http://11.1.2.3/api/v1/write", true},
-		// not an IP or CIDR: net/http treats it as a domain suffix
-		{"0.0.1", "http://10.0.0.1/api/v1/write", false},
+		// IP hosts match only IP and CIDR entries. "0.0.1" is a domain
+		// suffix, so it does not exclude 10.0.0.1.
+		{"0.0.1", "http://10.0.0.1/api/v1/write", true},
 		{"10.0.0.1", "http://10.0.0.1/api/v1/write", false},
 		{"[::1]", "http://[::1]/api/v1/write", false},
 		{"::1", "http://[::1]/api/v1/write", false},

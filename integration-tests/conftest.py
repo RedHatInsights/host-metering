@@ -317,10 +317,11 @@ def service_receiver_write_url(request):
                 f"Environment=HOST_METERING_WRITE_URL={prometheus_url}/api/v1/write\n"
             )
         subprocess.run(["systemctl", "daemon-reload"], check=True)
-        # A service already running when the session starts (e.g. started
-        # by the RPM preset on a host where the suite was launched
-        # directly) must not keep the production write_url while the
-        # early tests run; try-restart re-execs it only if it is active.
+        # A service already running when the session starts (for example
+        # left enabled by an older package on a host where the suite
+        # was launched directly) must not keep the production write_url
+        # while the early tests run; try-restart re-execs it only if it
+        # is active.
         subprocess.run(
             ["systemctl", "try-restart", "host-metering.service"], check=False
         )

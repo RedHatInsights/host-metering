@@ -25,9 +25,9 @@ fi
 # on first use and are torn down when the session ends; no out-of-band
 # setup or cleanup is needed here.
 
-# Stop the service possibly started by the RPM presets: it runs with
-# the production write_url, and the suite registering the host would
-# make it send real telemetry from the test guest. Tests that need the
+# Stop the service if an older install left it running. It uses the
+# production write_url, and the suite registering the host would make
+# it send real telemetry from the test guest. Tests that need the
 # service running start it explicitly.
 systemctl stop host-metering.service 2>/dev/null || true
 

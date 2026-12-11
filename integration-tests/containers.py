@@ -49,6 +49,7 @@ CANDLEPIN_CANDIDATE_PORTS = (8443, 9000, 8008, 8009)
 
 CANDLEPIN_IMAGE = "ghcr.io/candlepin/candlepin-app:latest"
 CANDLEPIN_DB_IMAGE = "ghcr.io/candlepin/candlepin-db:latest"
+CANDLEPIN_PROXY_IMAGE = "ghcr.io/candlepin/candlepin-proxy:latest"
 PROMETHEUS_IMAGE = "quay.io/prometheus/prometheus:v3"
 CANDLEPIN_NETWORK = "host-metering-test"
 
@@ -212,13 +213,20 @@ def prometheus_receiver():
 
 @contextlib.contextmanager
 def candlepin_server():
-    """A Candlepin server (app + database) on a free localhost port.
+    """A Candlepin server (proxy, app, and database) on a free localhost port.
 
-    Yields (host, port). The database container must be named "postgres"
-    - the app resolves it by that name on the shared network, mirroring
-    the topology of integration-tests/docker/docker-compose.test.yml.
+    Yields (host, port). The database container must be named "postgres":
+    the app resolves it by that name on the shared network, mirroring
+    integration-tests/docker/docker-compose.test.yml. Public HTTPS is the
+    proxy, which joins the app container's network namespace and listens
+    on 8443 there. The host publish stays on the app container, which owns
+    that namespace.
     """
-    _remove_stale(("host-metering-test-candlepin", "postgres"))
+    app_name = "host-metering-test-candlepin"
+    proxy_name = "host-metering-test-candlepin-proxy"
+    # The proxy holds the app container's network namespace, so it has to
+    # go first or removing the app fails.
+    _remove_stale((proxy_name, app_name, "postgres"))
     _podman("network", "rm", CANDLEPIN_NETWORK, check=False)
     _podman("network", "create", CANDLEPIN_NETWORK)
 
@@ -236,21 +244,28 @@ def candlepin_server():
             ]
             with run_container(
                 CANDLEPIN_IMAGE,
-                "host-metering-test-candlepin",
+                app_name,
                 publishes,
                 network=CANDLEPIN_NETWORK,
             ):
-                port = _container_port("host-metering-test-candlepin", 8443)
-                status = wait_for_http_json(
-                    f"https://localhost:{port}/candlepin/status",
-                    CANDLEPIN_READY_TIMEOUT_S,
-                    verify=False,
-                )
-                # Same content check as conftest._wait_for_candlepin: while
-                # the webapp is still deploying, the app redirects to the
-                # Tomcat root page.
-                assert "timeUTC" in status and "mode" in status, status
-                yield "localhost", port
+                # No publish of its own: it binds 8443 inside the app
+                # netns, which the app container already maps to the host.
+                with Container(
+                    CANDLEPIN_PROXY_IMAGE,
+                    proxy_name,
+                    network=f"container:{app_name}",
+                ):
+                    port = _container_port(app_name, 8443)
+                    status = wait_for_http_json(
+                        f"https://localhost:{port}/candlepin/status",
+                        CANDLEPIN_READY_TIMEOUT_S,
+                        verify=False,
+                    )
+                    # Same content check as conftest._wait_for_candlepin: while
+                    # the webapp is still deploying, the app redirects to the
+                    # Tomcat root page.
+                    assert "timeUTC" in status and "mode" in status, status
+                    yield "localhost", port
     finally:
         _podman("network", "rm", CANDLEPIN_NETWORK, check=False)
 

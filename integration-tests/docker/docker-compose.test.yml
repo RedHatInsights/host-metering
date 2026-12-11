@@ -1,9 +1,9 @@
 services:
-  # Real Candlepin server for subscription-manager registration. Only the
-  # app and its database are needed: the daemon consumes the registration
-  # API (identity, syspurpose) and local facts, never content repos, so
-  # the candlepin-repo image is not started here. The DB service must be
-  # named "postgres" (matches the app's default db_host).
+  # Real Candlepin server for subscription-manager registration. The
+  # proxy listens on 8443 in the app container's network namespace. The
+  # daemon consumes the registration API and local facts, never content
+  # repos, so candlepin-repo is not started. The DB service must be named
+  # "postgres" (matches the app's default db_host).
   postgres:
     image: ghcr.io/candlepin/candlepin-db:latest
 
@@ -11,6 +11,12 @@ services:
     image: ghcr.io/candlepin/candlepin-app:latest
     depends_on:
       - postgres
+
+  candlepin-proxy:
+    image: ghcr.io/candlepin/candlepin-proxy:latest
+    network_mode: "service:candlepin"
+    depends_on:
+      - candlepin
 
   prometheus-rules-generator:
     image: docker.io/mikefarah/yq:latest
@@ -64,5 +70,5 @@ services:
       - CANDLEPIN_PASSWORD=${CANDLEPIN_PASSWORD:-admin}
       - CANDLEPIN_ORG=${CANDLEPIN_ORG:-donaldduck}
     depends_on:
-      - candlepin
+      - candlepin-proxy
     command: /bin/sh -c "while sleep 1000; do :; done"

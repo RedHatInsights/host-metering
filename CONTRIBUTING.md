@@ -124,6 +124,12 @@ It:
 - makes a tarball with vendor dependencies included
 - creates a GitHub release with the tarball attached
 
+### RHEL branches
+
+RHEL 7 stays on the `rhel-7` branch, which points at `v1.4.0` (`04cef80`). Do not merge `main` into `rhel-7`.
+
+RHEL 8, RHEL 9, and RHEL 10 are built from `main`.
+
 ### Start a release
 
 1. Go to Actions tab on GitHub

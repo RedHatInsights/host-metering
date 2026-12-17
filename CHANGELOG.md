@@ -1,3 +1,22 @@
+# [1.5.0](https://github.com/RedHatInsights/host-metering/compare/v1.4.0...v1.5.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **rpm:** drop the systemd preset that enables the service ([#78](https://github.com/RedHatInsights/host-metering/issues/78)) ([34b4429](https://github.com/RedHatInsights/host-metering/commit/34b442929af699f478c061168ccac166df197ecd))
+
+
+### Features
+
+* use production telemetry URL and ship default config file ([#72](https://github.com/RedHatInsights/host-metering/issues/72)) ([02e4e4b](https://github.com/RedHatInsights/host-metering/commit/02e4e4b6acf183bbc559a59adeaa66bd4d861830))
+* start the daemon directly and read the proxy from rhsm.conf ([#75](https://github.com/RedHatInsights/host-metering/issues/75)) ([293d371](https://github.com/RedHatInsights/host-metering/commit/293d371e41a40cc63aa85e6d1d1433991fea7317))
+* modernize sub-man metadata collection for rhel 8, 9, and 10 ([#66](https://github.com/RedHatInsights/host-metering/issues/66)) ([ac3985b](https://github.com/RedHatInsights/host-metering/commit/ac3985bc59095b2ad03cfb236e75e44d5d1dce4c))
+
+
+### Reverts
+
+* **hostinfo:** drop sysfs online mask fallback from cpu count ([#74](https://github.com/RedHatInsights/host-metering/issues/74)) ([9178735](https://github.com/RedHatInsights/host-metering/commit/91787350b0fa1c5339b0383e5d29c104b4ca74f7))
+
 # [1.4.0](https://github.com/RedHatInsights/host-metering/compare/v1.3.0...v1.4.0) (2024-09-24)
 
 
